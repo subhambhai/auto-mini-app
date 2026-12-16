@@ -3,64 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gbox Updates</title>
+  <title>Channel Updates</title>
   <style>
+    * { box-sizing: border-box; }
     body { 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-      padding: 12px; 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
       margin: 0;
-      background: var(--tg-theme-bg-color, #f4f4f9); 
-      color: var(--tg-theme-text-color, #111111); 
+      padding: 10px 12px 30px 12px;
+      background-color: #dbe8d8;
+      background-image: radial-gradient(#b8cbb4 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #000000;
     }
     .loader {
       text-align: center;
-      padding: 40px 10px;
-      font-size: 15px;
-      color: var(--tg-theme-hint-color, #777777);
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
     }
-    .card { 
-      background: var(--tg-theme-secondary-bg-color, #ffffff);
-      border-radius: 12px; 
+    .date-badge {
+      text-align: center;
+      margin: 8px 0 14px 0;
+    }
+    .date-badge span {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-weight: 500;
+    }
+    .post-container {
+      max-width: 95%;
+      margin-bottom: 16px;
+    }
+    .tg-bubble {
+      background: #ffffff;
+      border-radius: 14px 14px 14px 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
       overflow: hidden;
-      margin-bottom: 16px; 
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
-    .card img {
+    .tg-bubble img {
       width: 100%;
-      height: 180px;
+      max-height: 240px;
       object-fit: cover;
       display: block;
     }
-    .card-body {
-      padding: 12px;
+    .tg-content {
+      padding: 10px 12px 8px 12px;
+      font-size: 15px;
+      line-height: 1.45;
     }
-    .title { 
-      font-size: 16px; 
-      font-weight: 600; 
-      margin-bottom: 12px; 
-      line-height: 1.4;
-    }
-    .btn { 
-      display: block; 
-      text-align: center;
-      padding: 10px; 
-      background: var(--tg-theme-button-color, #0088cc); 
-      color: var(--tg-theme-button-text-color, #ffffff); 
-      text-decoration: none; 
-      border-radius: 8px; 
-      font-size: 14px; 
+    .post-title {
       font-weight: 600;
+      margin-bottom: 6px;
+      color: #111111;
+    }
+    .post-subtitle {
+      font-size: 13.5px;
+      color: #444444;
+      margin-bottom: 6px;
+    }
+    .tg-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #8e989e;
+      margin-top: 4px;
+    }
+    /* টেলিগ্রাম ইনলাইন বাটন ডিজাইন */
+    .tg-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .tg-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(4px);
+      color: #168acd;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+    .tg-btn:active {
+      background: #e8f4fd;
+    }
+    .tg-btn.primary {
+      background: #2481cc;
+      color: #ffffff;
+    }
+    .tg-btn.primary:active {
+      background: #1c6aa8;
     }
   </style>
 </head>
 <body>
-  <div id="posts"><div class="loader">Loading latest posts...</div></div>
+  <div class="date-badge"><span>Latest Updates</span></div>
+  <div id="posts"><div class="loader">Loading channel posts...</div></div>
 
   <script>
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
+
+    // আপনার দেওয়া ৩টি হাইপারলিংক
+    const VIDEO_LINK = "https://1024terabox-app.blogspot.com/p/Fullvideo";
+    const ALT_LINK = "https://video-drive-file.blogspot.com/FullVideoLink";
+    const CHANNEL_LINK = "https://video-files-drive.blogspot.com/JoinTelegramChannel";
 
     fetch('./posts.json?v=' + Date.now())
       .then(res => {
@@ -73,15 +136,30 @@
           container.innerHTML = "<div class='loader'>No posts available yet.</div>";
           return;
         }
-        container.innerHTML = data.map(post => `
-          <div class="card">
-            <img src="${post.image}" alt="Post Image" onerror="this.style.display='none'">
-            <div class="card-body">
-              <div class="title">${post.title}</div>
-              <a class="btn" href="${post.link}" target="_blank">Read More →</a>
+        container.innerHTML = data.map((post, index) => {
+          const views = (150 + (data.length - index) * 23);
+          return `
+            <div class="post-container">
+              <div class="tg-bubble">
+                <img src="${post.image}" alt="Thumbnail" onerror="this.style.display='none'">
+                <div class="tg-content">
+                  <div class="post-title">🎥 ${post.title}</div>
+                  <div class="post-subtitle">👇 Tap the buttons below to watch full video or join channel:</div>
+                  <div class="tg-footer">
+                    <span>👁 ${views}</span>
+                    <span>Today</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tg-buttons">
+                <a class="tg-btn primary" href="${VIDEO_LINK}" target="_blank">🎥 WATCH FULL VIDEO ↗</a>
+                <a class="tg-btn" href="${ALT_LINK}" target="_blank">⚡ ALTERNATIVE VIDEO LINK ↗</a>
+                <a class="tg-btn" href="${CHANNEL_LINK}" target="_blank">🚀 JOIN MY TELEGRAM CHANNEL ↗</a>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       })
       .catch(err => {
         document.getElementById('posts').innerHTML = "<div class='loader' style='color:red;'>Error: " + err.message + "</div>";
