@@ -1,24 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://telegram.org"></script>
-  <title>Latest Updates</title>
+  <title>Gbox Updates</title>
   <style>
     body { 
-      font-family: sans-serif; 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
       padding: 12px; 
       margin: 0;
       background: var(--tg-theme-bg-color, #f4f4f9); 
       color: var(--tg-theme-text-color, #111111); 
+    }
+    .loader {
+      text-align: center;
+      padding: 40px 10px;
+      font-size: 15px;
+      color: var(--tg-theme-hint-color, #777777);
     }
     .card { 
       background: var(--tg-theme-secondary-bg-color, #ffffff);
       border-radius: 12px; 
       overflow: hidden;
       margin-bottom: 16px; 
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
     .card img {
       width: 100%;
@@ -31,8 +37,8 @@
     }
     .title { 
       font-size: 16px; 
-      font-weight: bold; 
-      margin-bottom: 10px; 
+      font-weight: 600; 
+      margin-bottom: 12px; 
       line-height: 1.4;
     }
     .btn { 
@@ -44,23 +50,31 @@
       text-decoration: none; 
       border-radius: 8px; 
       font-size: 14px; 
-      font-weight: bold;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <div id="posts">লোড হচ্ছে...</div>
+  <div id="posts"><div class="loader">Loading latest posts...</div></div>
 
   <script>
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
 
-    fetch('posts.json?t=' + new Date().getTime())
-      .then(res => res.json())
+    // আপনার GitHub রিপোজিটরি থেকে সরাসরি লেটেস্ট posts.json লোড করবে
+    const jsonUrl = 'https://githubusercontent.com' + new Date().getTime();
+
+    fetch(jsonUrl)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to load data (HTTP " + res.status + ")");
+        return res.json();
+      })
       .then(data => {
         const container = document.getElementById('posts');
-        if (data.length === 0) {
-          container.innerHTML = "<p style='text-align:center;'>এখনো কোনো পোস্ট আসেনি।</p>";
+        if (!data || data.length === 0) {
+          container.innerHTML = "<div class='loader'>No posts available yet.</div>";
           return;
         }
         container.innerHTML = data.map(post => 
@@ -68,10 +82,13 @@
             <img src="${post.image}" alt="Post Image" onerror="this.src='https://placeholder.com'">
             <div class="card-body">
               <div class="title">${post.title}</div>
-              <a class="btn" href="${post.link}" target="_blank">বিস্তারিত দেখুন →</a>
+              <a class="btn" href="${post.link}" target="_blank">Read More →</a>
             </div>
           </div>
         ).join('');
+      })
+      .catch(err => {
+        document.getElementById('posts').innerHTML = "<div class='loader' style='color:#e53935;'>Error: " + err.message + "</div>";
       });
   </script>
 </body>
