@@ -9,27 +9,91 @@
     body { 
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
       margin: 0;
-      padding: 10px 12px 30px 12px;
-      background-color: #dbe8d8;
-      background-image: radial-gradient(#b8cbb4 1px, transparent 1px);
-      background-size: 20px 20px;
+      padding: 64px 12px 30px 12px;
       color: #000000;
+      min-height: 100vh;
+      /* আসল টেলিগ্রাম চ্যাট ওয়ালপেপার গ্র্যাডিয়েন্ট + সূক্ষ্ম ডুডল প্যাটার্ন */
+      background-color: #d5e6c8;
+      background-image: 
+        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://w3.org fill='none' stroke='%235a7d4c' stroke-width='1.2' stroke-opacity='0.16'%3E%3Cpath d='M20 20 l8 -4 l-3 8 z'/%3E%3Ccircle cx='65' cy='25' r='6'/%3E%3Cpath d='M95 18 c3 -3 8 -3 11 0 c3 3 3 8 0 11 l-5.5 5.5 l-5.5 -5.5 c-3 -3 -3 -8 0 -11 z'/%3E%3Crect x='15' y='65' width='12' height='9' rx='2'/%3E%3Cpath d='M60 65 l4 7 l8 1 l-6 5 l2 8 l-8 -4 l-8 4 l2 -8 l-6 -5 l8 -1 z'/%3E%3Ccircle cx='100' cy='75' r='5'/%3E%3Cpath d='M25 102 q10 -8 20 0'/%3E%3Cpath d='M75 100 l10 0 l-5 8 z'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #dbebc6 0%, #c6dfb8 50%, #d8e8c3 100%);
+      background-attachment: fixed;
     }
+
+    /* ওপরে স্টিকি সার্চ বার */
+    .search-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 8px 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 32px 8px 34px;
+      border: 1px solid #dcdcdc;
+      border-radius: 20px;
+      font-size: 14px;
+      background: #f1f3f4;
+      outline: none;
+      color: #111;
+    }
+    .search-box input:focus {
+      background: #ffffff;
+      border-color: #2481cc;
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: #777;
+    }
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #ccc;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
     .loader {
       text-align: center;
       padding: 20px;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border-radius: 12px;
-      margin-top: 20px;
+      margin-top: 15px;
       font-size: 14px;
       color: #555;
     }
     .date-badge {
       text-align: center;
-      margin: 8px 0 14px 0;
+      margin: 4px 0 12px 0;
     }
     .date-badge span {
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(65, 95, 55, 0.45);
       color: #ffffff;
       font-size: 12px;
       padding: 4px 12px;
@@ -37,13 +101,13 @@
       font-weight: 500;
     }
     .post-container {
-      max-width: 95%;
+      max-width: 96%;
       margin-bottom: 16px;
     }
     .tg-bubble {
       background: #ffffff;
       border-radius: 14px 14px 14px 4px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.14);
       overflow: hidden;
     }
     .tg-bubble img {
@@ -76,7 +140,6 @@
       color: #8e989e;
       margin-top: 4px;
     }
-    /* টেলিগ্রাম ইনলাইন বাটন ডিজাইন */
     .tg-buttons {
       display: flex;
       flex-direction: column;
@@ -88,15 +151,14 @@
       width: 100%;
       text-align: center;
       padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(4px);
       color: #168acd;
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
       border-radius: 8px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-      transition: background 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
     }
     .tg-btn:active {
       background: #e8f4fd;
@@ -111,7 +173,17 @@
   </style>
 </head>
 <body>
-  <div class="date-badge"><span>Latest Updates</span></div>
+
+  <!-- স্টিকি সার্চ বার -->
+  <div class="search-header">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search posts..." oninput="filterPosts()">
+      <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+    </div>
+  </div>
+
+  <div class="date-badge"><span id="postCountBadge">Latest Updates</span></div>
   <div id="posts"><div class="loader">Loading channel posts...</div></div>
 
   <script>
@@ -120,10 +192,69 @@
       window.Telegram.WebApp.expand();
     }
 
-    // আপনার দেওয়া ৩টি হাইপারলিংক
-    const VIDEO_LINK = "https://1024terabox-app.blogspot.com/p/Fullvideo";
-    const ALT_LINK = "https://video-drive-file.blogspot.com/FullVideoLink";
+    const VIDEO_LINK = "https://videy-files.blogspot.com/";
+    const ALT_LINK = "https://videy-files.blogspot.com/";
     const CHANNEL_LINK = "https://video-files-drive.blogspot.com/JoinTelegramChannel";
+
+    let allPosts = [];
+
+    function renderPosts(postsToRender) {
+      const container = document.getElementById('posts');
+      const badge = document.getElementById('postCountBadge');
+      
+      if (!postsToRender || postsToRender.length === 0) {
+        badge.textContent = "0 Posts Found";
+        container.innerHTML = "<div class='loader'>No matching posts found.</div>";
+        return;
+      }
+
+      badge.textContent = `Latest Updates (${postsToRender.length})`;
+      container.innerHTML = postsToRender.map((post, index) => {
+        const views = (150 + (postsToRender.length - index) * 23);
+        const postTime = post.time || "Just now";
+        return `
+          <div class="post-container">
+            <div class="tg-bubble">
+              <img src="${post.image}" alt="Thumbnail" onerror="this.style.display='none'">
+              <div class="tg-content">
+                <div class="post-title">🎥 ${post.title}</div>
+                <div class="post-subtitle">👇 Tap the buttons below to watch full video or join channel:</div>
+                <div class="tg-footer">
+                  <span>👁 ${views}</span>
+                  <span>${postTime}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tg-buttons">
+              <a class="tg-btn primary" href="${VIDEO_LINK}" target="_blank">🎥 WATCH FULL VIDEO ↗</a>
+              <a class="tg-btn" href="${ALT_LINK}" target="_blank">⚡ ALTERNATIVE VIDEO LINK ↗</a>
+              <a class="tg-btn" href="${CHANNEL_LINK}" target="_blank">🚀 JOIN MY TELEGRAM CHANNEL ↗</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterPosts() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const clearBtn = document.getElementById('clearBtn');
+      clearBtn.style.display = query.length > 0 ? 'flex' : 'none';
+
+      if (!query) {
+        renderPosts(allPosts);
+        return;
+      }
+      const filtered = allPosts.filter(post => 
+        post.title && post.title.toLowerCase().includes(query)
+      );
+      renderPosts(filtered);
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      filterPosts();
+    }
 
     fetch('./posts.json?v=' + Date.now())
       .then(res => {
@@ -131,35 +262,8 @@
         return res.json();
       })
       .then(data => {
-        const container = document.getElementById('posts');
-        if (!data || data.length === 0) {
-          container.innerHTML = "<div class='loader'>No posts available yet.</div>";
-          return;
-        }
-        container.innerHTML = data.map((post, index) => {
-          const views = (150 + (data.length - index) * 23);
-          return `
-            <div class="post-container">
-              <div class="tg-bubble">
-                <img src="${post.image}" alt="Thumbnail" onerror="this.style.display='none'">
-                <div class="tg-content">
-                  <div class="post-title">🎥 ${post.title}</div>
-                  <div class="post-subtitle">👇 Tap the buttons below to watch full video or join channel:</div>
-                  <div class="tg-footer">
-                    <span>👁 ${views}</span>
-                    <span>Today</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="tg-buttons">
-                <a class="tg-btn primary" href="${VIDEO_LINK}" target="_blank">🎥 WATCH FULL VIDEO ↗</a>
-                <a class="tg-btn" href="${ALT_LINK}" target="_blank">⚡ ALTERNATIVE VIDEO LINK ↗</a>
-                <a class="tg-btn" href="${CHANNEL_LINK}" target="_blank">🚀 JOIN MY TELEGRAM CHANNEL ↗</a>
-              </div>
-            </div>
-          `;
-        }).join('');
+        allPosts = data || [];
+        renderPosts(allPosts);
       })
       .catch(err => {
         document.getElementById('posts').innerHTML = "<div class='loader' style='color:red;'>Error: " + err.message + "</div>";
