@@ -6,7 +6,11 @@ import feedparser
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
-TARGET_URL = "https://letsporn.com" + "/rss"
+TARGET_URLS = [
+    "https://pornhub.com" + "/feed",
+    "https://letsporn.com" + "/rss"
+]
+
 MY_CUSTOM_LINK = "https://videy-files.blogspot.com/"
 DEFAULT_IMAGE = "https://placehold.co"
 
