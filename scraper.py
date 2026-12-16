@@ -6,17 +6,22 @@ import feedparser
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
-TARGET_URL = "https://letsporn.com/rss"
+TARGET_URL = "https://letsporn.com" + "/rss"
 MY_CUSTOM_LINK = "https://videy-files.blogspot.com/"
 DEFAULT_IMAGE = "https://placehold.co"
 
 ist_tz = timezone(timedelta(hours=5, minutes=30))
 current_time = datetime.now(ist_tz).strftime("%I:%M %p")
 
-with open("posts.json", "r", encoding="utf-8") as f:
-    saved_posts = json.load(f)
+try:
+    with open("posts.json", "r", encoding="utf-8") as f:
+        saved_posts = json.load(f)
+        if not isinstance(saved_posts, list):
+            saved_posts = []
+except Exception:
+    saved_posts = []
 
-saved_titles = [post["title"] for post in saved_posts]
+saved_titles = [post.get("title", "") for post in saved_posts]
 
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -29,13 +34,16 @@ all_fetched_posts = []
 def get_rss_image(entry):
     if "media_content" in entry and len(entry.media_content) > 0:
         url = entry.media_content[0].get("url")
-        if url: return url
+        if url:
+            return url
     if "media_thumbnail" in entry and len(entry.media_thumbnail) > 0:
         url = entry.media_thumbnail[0].get("url")
-        if url: return url
+        if url:
+            return url
     if "enclosures" in entry and len(entry.enclosures) > 0:
         url = entry.enclosures[0].get("href") or entry.enclosures[0].get("url")
-        if url: return url
+        if url:
+            return url
     
     html_data = ""
     if "content" in entry:
