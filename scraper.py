@@ -1,5 +1,6 @@
 import json
 import random
+from datetime import datetime, timezone, timedelta
 import requests
 import feedparser
 from bs4 import BeautifulSoup
@@ -8,6 +9,10 @@ from urllib.parse import urljoin
 TARGET_URL = "https://letsporn.com/rss"
 MY_CUSTOM_LINK = "https://videy-files.blogspot.com/"
 DEFAULT_IMAGE = "https://placeholder.com"
+
+# ভারতীয় সময় (IST = UTC + 5:30) বের করা
+ist_tz = timezone(timedelta(hours=5, minutes=30))
+current_time = datetime.now(ist_tz).strftime("%I:%M %p")
 
 with open("posts.json", "r", encoding="utf-8") as f:
     saved_posts = json.load(f)
@@ -22,7 +27,6 @@ response = requests.get(TARGET_URL, headers=headers, timeout=15)
 feed = feedparser.parse(response.content)
 all_fetched_posts = []
 
-# ১. RSS ফিড থেকে সব পোস্ট সংগ্রহ করা
 if len(feed.entries) > 0:
     for entry in feed.entries:
         title = entry.title.strip()
@@ -35,10 +39,9 @@ if len(feed.entries) > 0:
         all_fetched_posts.append({
             "title": title,
             "image": image_url,
-            "link": MY_CUSTOM_LINK
+            "link": MY_CUSTOM_LINK,
+            "time": current_time
         })
-
-# ২. RSS না থাকলে সাধারণ HTML পেজ থেকে সব পোস্ট সংগ্রহ করা
 else:
     soup = BeautifulSoup(response.text, "html.parser")
     cards = soup.find_all(["article", "div"], class_=lambda c: c and any(k in c.lower() for k in ["post", "item", "card", "entry", "article", "news"]))
@@ -65,10 +68,10 @@ else:
             all_fetched_posts.append({
                 "title": title,
                 "image": image_url,
-                "link": MY_CUSTOM_LINK
+                "link": MY_CUSTOM_LINK,
+                "time": current_time
             })
 
-# ডুপ্লিকেট বাদ দিয়ে ইউনিক লিস্ট তৈরি
 unique_fetched = []
 seen = set()
 for p in all_fetched_posts:
@@ -76,10 +79,8 @@ for p in all_fetched_posts:
         seen.add(p["title"])
         unique_fetched.append(p)
 
-# অব্যবহৃত পোস্টগুলো আলাদা করা
 unused_posts = [p for p in unique_fetched if p["title"] not in saved_titles]
 
-# প্রতিবার ২ থেকে ৩টি পোস্ট বাছাই করার সংখ্যা ঠিক করা
 num_to_pick = random.randint(2, 3)
 selected_posts = []
 
@@ -95,7 +96,6 @@ elif len(unique_fetched) > 0:
     selected_posts = random.sample(unique_fetched, min(num_to_pick, len(unique_fetched)))
 
 if selected_posts:
-    # নির্বাচিত পোস্টগুলো আগে থেকে থাকলে পুরনো জায়গা থেকে সরিয়ে একদম ওপরে নতুনভাবে বসানো
     selected_titles = {p["title"] for p in selected_posts}
     saved_posts = [p for p in saved_posts if p["title"] not in selected_titles]
     
@@ -104,4 +104,3 @@ if selected_posts:
 
     with open("posts.json", "w", encoding="utf-8") as f:
         json.dump(saved_posts[:50], f, ensure_ascii=False, indent=2)
-        
