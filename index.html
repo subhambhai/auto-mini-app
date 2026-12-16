@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="https://telegram.org"></script>
   <title>Gbox Updates</title>
   <style>
     body { 
@@ -63,12 +62,9 @@
       window.Telegram.WebApp.expand();
     }
 
-    // আপনার GitHub রিপোজিটরি থেকে সরাসরি লেটেস্ট posts.json লোড করবে
-    const jsonUrl = 'https://githubusercontent.com' + new Date().getTime();
-
-    fetch(jsonUrl)
+    fetch('./posts.json?v=' + Date.now())
       .then(res => {
-        if (!res.ok) throw new Error("Failed to load data (HTTP " + res.status + ")");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
       .then(data => {
@@ -77,18 +73,18 @@
           container.innerHTML = "<div class='loader'>No posts available yet.</div>";
           return;
         }
-        container.innerHTML = data.map(post => 
+        container.innerHTML = data.map(post => `
           <div class="card">
-            <img src="${post.image}" alt="Post Image" onerror="this.src='https://placeholder.com'">
+            <img src="${post.image}" alt="Post Image" onerror="this.style.display='none'">
             <div class="card-body">
               <div class="title">${post.title}</div>
               <a class="btn" href="${post.link}" target="_blank">Read More →</a>
             </div>
           </div>
-        ).join('');
+        `).join('');
       })
       .catch(err => {
-        document.getElementById('posts').innerHTML = "<div class='loader' style='color:#e53935;'>Error: " + err.message + "</div>";
+        document.getElementById('posts').innerHTML = "<div class='loader' style='color:red;'>Error: " + err.message + "</div>";
       });
   </script>
 </body>
