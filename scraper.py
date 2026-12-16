@@ -6,9 +6,10 @@ import feedparser
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
+# এখানে কমা (,) দিয়ে আপনার দুটি RSS ফিড বা ওয়েবসাইটের লিংক রাখুন
 TARGET_URLS = [
-    "https://pornhub.com" + "/feed",
-    "https://letsporn.com" + "/rss"
+    "https://pornhub.com/feed",
+    "https://letsporn.com/rss"
 ]
 
 MY_CUSTOM_LINK = "https://videy-files.blogspot.com/"
@@ -30,10 +31,6 @@ saved_titles = [post.get("title", "") for post in saved_posts]
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 }
-
-response = requests.get(TARGET_URL, headers=headers, timeout=15)
-feed = feedparser.parse(response.content)
-all_fetched_posts = []
 
 def get_rss_image(entry):
     if "media_content" in entry and len(entry.media_content) > 0:
@@ -61,45 +58,55 @@ def get_rss_image(entry):
             return img["src"]
     return DEFAULT_IMAGE
 
-if len(feed.entries) > 0:
-    for entry in feed.entries:
-        title = entry.title.strip()
-        image_url = get_rss_image(entry)
-        all_fetched_posts.append({
-            "title": title,
-            "image": image_url,
-            "link": MY_CUSTOM_LINK,
-            "time": current_time
-        })
-else:
-    soup = BeautifulSoup(response.text, "html.parser")
-    cards = soup.find_all(["article", "div"], class_=lambda c: c and any(k in c.lower() for k in ["post", "item", "card", "entry", "article", "news"]))
-    if not cards:
-        cards = soup.find_all("a")
+all_fetched_posts = []
 
-    for item in cards:
-        img_tag = item.find("img")
-        if not img_tag:
-            continue
-        img_src = img_tag.get("data-src") or img_tag.get("data-lazy-src") or img_tag.get("src") or ""
-        if not img_src or any(x in img_src.lower() for x in ["logo", "icon", "avatar", "svg"]):
-            continue
-        image_url = urljoin(TARGET_URL, img_src)
+for url in TARGET_URLS:
+    try:
+        response = requests.get(url, headers=headers, timeout=15)
+        feed = feedparser.parse(response.content)
 
-        title = ""
-        heading = item.find(["h1", "h2", "h3", "h4", "p"])
-        if heading and heading.get_text(strip=True):
-            title = heading.get_text(strip=True)
-        elif img_tag.get("alt"):
-            title = img_tag.get("alt").strip()
+        if len(feed.entries) > 0:
+            for entry in feed.entries:
+                title = entry.title.strip()
+                image_url = get_rss_image(entry)
+                all_fetched_posts.append({
+                    "title": title,
+                    "image": image_url,
+                    "link": MY_CUSTOM_LINK,
+                    "time": current_time
+                })
+        else:
+            soup = BeautifulSoup(response.text, "html.parser")
+            cards = soup.find_all(["article", "div"], class_=lambda c: c and any(k in c.lower() for k in ["post", "item", "card", "entry", "article", "news"]))
+            if not cards:
+                cards = soup.find_all("a")
 
-        if title and len(title) > 10:
-            all_fetched_posts.append({
-                "title": title,
-                "image": image_url,
-                "link": MY_CUSTOM_LINK,
-                "time": current_time
-            })
+            for item in cards:
+                img_tag = item.find("img")
+                if not img_tag:
+                    continue
+                img_src = img_tag.get("data-src") or img_tag.get("data-lazy-src") or img_tag.get("src") or ""
+                if not img_src or any(x in img_src.lower() for x in ["logo", "icon", "avatar", "svg"]):
+                    continue
+                image_url = urljoin(url, img_src)
+
+                title = ""
+                heading = item.find(["h1", "h2", "h3", "h4", "p"])
+                if heading and heading.get_text(strip=True):
+                    title = heading.get_text(strip=True)
+                elif img_tag.get("alt"):
+                    title = img_tag.get("alt").strip()
+
+                if title and len(title) > 10:
+                    all_fetched_posts.append({
+                        "title": title,
+                        "image": image_url,
+                        "link": MY_CUSTOM_LINK,
+                        "time": current_time
+                    })
+    except Exception as e:
+        print(f"Error fetching {url}: {e}")
+        continue
 
 unique_fetched = []
 seen = set()
@@ -130,3 +137,4 @@ if selected_posts:
         saved_posts.insert(0, post)
     with open("posts.json", "w", encoding="utf-8") as f:
         json.dump(saved_posts[:50], f, ensure_ascii=False, indent=2)
+        
