@@ -2,7 +2,7 @@ name: Auto Scrape to Mini App
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,8 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run:    - run: pip install requests feedparser beautifulsoup4
-      
+      - run: pip install requests feedparser beautifulsoup4
       - run: python scraper.py
       - run: |
           git config --global user.name "Auto Bot"
