@@ -3,7 +3,7 @@ import feedparser
 from bs4 import BeautifulSoup
 
 # নিচের ২টি লিংক আপনার নিজের মতো পরিবর্তন করুন
-TARGET_RSS_URL = "https://www.tunota.com/feed"  # টার্গেট ওয়েবসাইটের RSS লিংক (সাধারণত সাইটের শেষে /feed বা /rss থাকে)
+TARGET_RSS_URL = "https://www.pornhub.com/feed"  # টার্গেট ওয়েবসাইটের RSS লিংক (সাধারণত সাইটের শেষে /feed বা /rss থাকে)
 MY_CUSTOM_LINK = "https://videy-files.blogspot.com/"     # আপনার নিজের যে লিংকটি পোস্টে বসবে
 DEFAULT_IMAGE = "https://placeholder.com"
 
