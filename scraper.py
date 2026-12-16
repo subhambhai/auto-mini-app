@@ -8,9 +8,8 @@ from urllib.parse import urljoin
 
 TARGET_URL = "https://letsporn.com/rss"
 MY_CUSTOM_LINK = "https://videy-files.blogspot.com/"
-DEFAULT_IMAGE = "https://placeholder.com"
+DEFAULT_IMAGE = "https://placehold.co"
 
-# ভারতীয় সময় (IST = UTC + 5:30) বের করা
 ist_tz = timezone(timedelta(hours=5, minutes=30))
 current_time = datetime.now(ist_tz).strftime("%I:%M %p")
 
@@ -27,15 +26,33 @@ response = requests.get(TARGET_URL, headers=headers, timeout=15)
 feed = feedparser.parse(response.content)
 all_fetched_posts = []
 
+def get_rss_image(entry):
+    if "media_content" in entry and len(entry.media_content) > 0:
+        url = entry.media_content[0].get("url")
+        if url: return url
+    if "media_thumbnail" in entry and len(entry.media_thumbnail) > 0:
+        url = entry.media_thumbnail[0].get("url")
+        if url: return url
+    if "enclosures" in entry and len(entry.enclosures) > 0:
+        url = entry.enclosures[0].get("href") or entry.enclosures[0].get("url")
+        if url: return url
+    
+    html_data = ""
+    if "content" in entry:
+        html_data = entry.content[0].value
+    elif "summary" in entry:
+        html_data = entry.summary
+    if html_data:
+        soup = BeautifulSoup(html_data, "html.parser")
+        img = soup.find("img")
+        if img and img.get("src"):
+            return img["src"]
+    return DEFAULT_IMAGE
+
 if len(feed.entries) > 0:
     for entry in feed.entries:
         title = entry.title.strip()
-        image_url = DEFAULT_IMAGE
-        if "media_content" in entry and len(entry.media_content) > 0:
-            image_url = entry.media_content[0].get("url", DEFAULT_IMAGE)
-        elif "media_thumbnail" in entry and len(entry.media_thumbnail) > 0:
-            image_url = entry.media_thumbnail[0].get("url", DEFAULT_IMAGE)
-
+        image_url = get_rss_image(entry)
         all_fetched_posts.append({
             "title": title,
             "image": image_url,
@@ -52,7 +69,7 @@ else:
         img_tag = item.find("img")
         if not img_tag:
             continue
-        img_src = img_tag.get("data-src") or img_tag.get("src") or ""
+        img_src = img_tag.get("data-src") or img_tag.get("data-lazy-src") or img_tag.get("src") or ""
         if not img_src or any(x in img_src.lower() for x in ["logo", "icon", "avatar", "svg"]):
             continue
         image_url = urljoin(TARGET_URL, img_src)
@@ -80,7 +97,6 @@ for p in all_fetched_posts:
         unique_fetched.append(p)
 
 unused_posts = [p for p in unique_fetched if p["title"] not in saved_titles]
-
 num_to_pick = random.randint(2, 3)
 selected_posts = []
 
@@ -98,9 +114,7 @@ elif len(unique_fetched) > 0:
 if selected_posts:
     selected_titles = {p["title"] for p in selected_posts}
     saved_posts = [p for p in saved_posts if p["title"] not in selected_titles]
-    
     for post in selected_posts:
         saved_posts.insert(0, post)
-
     with open("posts.json", "w", encoding="utf-8") as f:
         json.dump(saved_posts[:50], f, ensure_ascii=False, indent=2)
